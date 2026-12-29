@@ -72,6 +72,124 @@ a {
   border-radius: 999px;
 }
 
+/* ============================================================
+   INTRO: the mark draws in, then flies to the logo and reveals
+   ============================================================ */
+.intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+html.has-intro .intro {
+  display: flex;
+}
+
+.intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  transition: opacity 0.65s var(--ease) 0.15s;
+}
+
+html.intro-reveal .intro::before {
+  opacity: 0;
+}
+
+.intro-mark {
+  position: relative;
+  width: clamp(46px, 4.6vw, 64px);
+  height: clamp(46px, 4.6vw, 64px);
+  color: #ffffff;
+  overflow: visible;
+  will-change: transform;
+}
+
+.intro-mark .intro-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: introDraw 1.05s cubic-bezier(0.6, 0, 0.25, 1) forwards,
+    introStrokeOut 0.3s linear 1.22s forwards;
+}
+
+.intro-mark .intro-stroke.s2 {
+  animation: introDraw 0.35s cubic-bezier(0.6, 0, 0.25, 1) 0.92s forwards,
+    introStrokeOut 0.3s linear 1.22s forwards;
+}
+
+.intro-mark .intro-fill {
+  fill: currentColor;
+  opacity: 0;
+  animation: introFill 0.34s var(--ease) 1.18s forwards;
+}
+
+@keyframes introDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes introStrokeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes introFill {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Lock scroll and hold the page content while the intro plays. */
+html.intro-lock,
+html.intro-lock body {
+  overflow: hidden;
+}
+
+#field,
+.top-shade,
+.topbar,
+main {
+  transition: opacity 1s var(--ease) 0.1s, filter 1s var(--ease) 0.1s;
+}
+
+html.has-intro #field,
+html.has-intro .top-shade,
+html.has-intro .topbar,
+html.has-intro main {
+  opacity: 0;
+}
+
+html.has-intro .topbar,
+html.has-intro main {
+  filter: blur(9px);
+}
+
+html.has-intro.intro-reveal #field,
+html.has-intro.intro-reveal .top-shade,
+html.has-intro.intro-reveal .topbar,
+html.has-intro.intro-reveal main {
+  opacity: 1;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none !important;
+  }
+}
+
 /* ---------- Canvas field + top shade ---------- */
 #field {
   position: fixed;
@@ -282,21 +400,24 @@ a {
 }
 
 .hero-name {
-  margin: 0 0 -0.03em;
+  margin: 0;
   padding: 0 2px;
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  line-height: 0.88;
+  line-height: 1;
   letter-spacing: -0.022em;
   color: #f8f8f5;
   white-space: nowrap;
 }
 
+/* The bottom padding keeps the italic descenders (the "g") inside the box,
+   so the hero does not clip them at the bottom edge. */
 .hero-name span {
   display: inline-block;
   white-space: nowrap;
   font-size: clamp(3rem, 11.5vw, 13rem);
+  padding-bottom: 0.24em;
 }
 
 /* ============================================================
@@ -510,21 +631,20 @@ a {
 .section {
   position: relative;
   z-index: 2;
-  background: var(--bg);
+  /* Transparent so the moving stars on the canvas show through. */
+  background: transparent;
   padding: clamp(84px, 9vw, 130px) clamp(20px, 5vw, 72px) clamp(64px, 7vw, 100px);
   border-top: 1px solid var(--line);
 }
 
 .about {
   background:
-    radial-gradient(900px 420px at 18% 0%, rgba(255, 255, 255, 0.055), transparent 70%),
-    var(--bg);
+    radial-gradient(900px 420px at 18% 0%, rgba(255, 255, 255, 0.055), transparent 70%);
 }
 
 .contact {
   background:
-    radial-gradient(820px 380px at 78% 8%, rgba(255, 255, 255, 0.05), transparent 70%),
-    var(--bg);
+    radial-gradient(820px 380px at 78% 8%, rgba(255, 255, 255, 0.05), transparent 70%);
 }
 
 .section-inner {
@@ -867,6 +987,9 @@ a {
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dsa-live-handle {
@@ -1091,6 +1214,45 @@ a {
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
   transition: opacity 0.16s var(--ease);
+}
+
+.exp-float img[hidden] {
+  display: none;
+}
+
+.exp-float-live {
+  width: 100%;
+  padding: 12px 12px 11px;
+}
+
+.exp-float-live .dsa-live-head {
+  gap: 8px;
+}
+
+.exp-float-live .dsa-live-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.exp-float-live .dsa-live-glyph {
+  display: none;
+}
+
+.exp-float-live .dsa-live-name {
+  font-size: 11.5px;
+}
+
+.exp-float-live .dsa-live-total {
+  margin: 10px 0 8px;
+}
+
+.exp-float-live .dsa-live-big {
+  font-size: 34px;
+}
+
+.exp-float-live .dsa-live-big-label {
+  font-size: 9px;
 }
 
 /* ============================================================

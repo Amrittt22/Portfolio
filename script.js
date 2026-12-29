@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
       desc: 'A live leaderboard app with a browser frontend and JSON API served from the same Node.js + Express server. It displays the top 10 users with scores and ranks, refreshes automatically every five seconds, increments post-view counters, and looks up individual ranks. Redis Sorted Sets (ZSET) power the atomic score updates and rank lookups, and Docker Compose starts the app and Redis together so a clone runs anywhere without installing Redis.',
       service: 'Backend & Data Systems',
       tools: 'Node.js · Express · Redis Sorted Sets · Docker Compose · REST API',
-      shots: ['assets/redis-leaderboard.svg'],
+      shots: ['assets/redis-leaderboard.png'],
       action: { label: 'View on GitHub', url: 'https://github.com/Amrittt22/live-leaderboard-using-redis' }
     },
     stratadb: {
@@ -80,6 +80,52 @@ document.addEventListener('DOMContentLoaded', () => {
     String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ==========================================================
+     00 · INTRO
+     The A mark draws in the center, then flies to the logo
+     slot in the top bar while the page fades in.
+     ========================================================== */
+  (function initIntro() {
+    const root = document.documentElement;
+    if (!root.classList.contains('has-intro')) return;
+    const intro = document.getElementById('intro');
+    const mark = document.getElementById('introMark');
+    const logo = document.querySelector('.topbar .logo');
+
+    const finish = () => {
+      window.__introDone = true;
+      root.classList.remove('has-intro', 'intro-lock', 'intro-reveal');
+      if (intro) intro.hidden = true;
+    };
+
+    // Skip for reduced motion and for deep links (#work, #project=...).
+    if (reduceMotion || !intro || !mark || !logo || (location.hash && location.hash.length > 1)) {
+      finish();
+      return;
+    }
+
+    // Always play the reveal from the top of the page.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+    setTimeout(() => {
+      const from = mark.getBoundingClientRect();
+      const to = logo.getBoundingClientRect();
+      if (!from.width || !to.width) {
+        finish();
+        return;
+      }
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      mark.style.transformOrigin = '50% 50%';
+      mark.style.transition = 'transform 0.9s cubic-bezier(0.65, 0, 0.2, 1)';
+      mark.style.transform =
+        'translate(' + dx.toFixed(2) + 'px, ' + dy.toFixed(2) + 'px) scale(' + (to.width / from.width).toFixed(4) + ')';
+      root.classList.add('intro-reveal');
+      setTimeout(finish, 1250);
+    }, 1500);
+  })();
 
   /* ==========================================================
      02 · IST CLOCK (top bar "Based in")
@@ -150,35 +196,35 @@ document.addEventListener('DOMContentLoaded', () => {
     resize();
     window.addEventListener('resize', resize);
 
-    /* ---------- Background dust ---------- */
-    const dust = [];
-    for (let i = 0; i < 150; i++) {
-      dust.push({
+    /* ---------- Background stars (drift slowly behind the whole page) ---------- */
+    const STAR_TINTS = [
+      [190, 215, 255],
+      [150, 180, 255],
+      [255, 214, 170],
+      [200, 170, 255],
+      [140, 235, 210]
+    ];
+    const stars = [];
+    const STAR_COUNT = 220;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const depth = Math.random(); // bigger dots are a little closer and faster
+      const tint = Math.random() < 0.72 ? [255, 255, 255] : STAR_TINTS[Math.floor(Math.random() * STAR_TINTS.length)];
+      stars.push({
         x: Math.random(),
         y: Math.random(),
-        s: Math.random() < 0.16 ? 2.2 : 1.4,
-        a: 0.16 + Math.random() * 0.55,
-        vx: (Math.random() - 0.5) * 0.006,
-        vy: -(0.002 + Math.random() * 0.007),
-        ph: Math.random() * Math.PI * 2
+        s: depth < 0.55 ? 1 : depth < 0.86 ? 1.6 : 2.3,
+        a: 0.2 + Math.random() * 0.55,
+        vx: (Math.random() - 0.5) * 0.016 * (0.6 + depth),
+        vy: -(0.005 + Math.random() * 0.012) * (0.6 + depth),
+        ph: Math.random() * Math.PI * 2,
+        tw: 0.8 + Math.random() * 1.8,
+        fill: 'rgb(' + tint[0] + ',' + tint[1] + ',' + tint[2] + ')'
       });
     }
 
     /* ---------- Portrait particles ---------- */
     const cells = [];
     let portraitReady = false;
-
-    const PALETTE = [
-      [255, 93, 93],
-      [255, 179, 71],
-      [255, 224, 102],
-      [110, 231, 183],
-      [90, 209, 255],
-      [108, 140, 255],
-      [192, 132, 252],
-      [255, 138, 216],
-      [255, 255, 255]
-    ];
 
     let gridCols = 118;
 
@@ -245,33 +291,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (a < 40) continue;
             if (Math.random() < 0.015) continue;
 
+            // White only: every pixel is white, and only its brightness
+            // comes from the photo. No colors and no confetti.
             const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-            const mx = Math.max(r, g, b);
-            const mn = Math.min(r, g, b);
-            const sat = mx > 0 ? (mx - mn) / mx : 0;
-            let rgb;
-            if (Math.random() < 0.08) {
-              // A few confetti squares for the reference look.
-              rgb = PALETTE[Math.floor(Math.random() * PALETTE.length)];
-            } else if (sat > 0.22 && lum > 0.2) {
-              // Skin tones: keep the natural warm color, slightly lifted.
-              rgb = [
-                Math.min(255, Math.round(r * 1.12 + 8)),
-                Math.min(255, Math.round(g * 1.08 + 4)),
-                Math.min(255, Math.round(b * 1.04 + 2))
-              ];
-            } else {
-              // Lift dark hair and blazer so the whole photo reads on black.
-              const bright = Math.min(255, Math.round(52 + 205 * Math.pow(lum, 0.8)));
-              rgb = [bright, bright, Math.min(255, bright + 3)];
-            }
+            const bright = Math.min(255, Math.round(48 + 207 * Math.pow(lum, 0.78)));
 
             cells.push({
               u: (x + 0.5) / GW,
               v: (y + 0.5) / GH,
               k: 0.9 + Math.random() * 0.22,
               a: 0.95 + Math.random() * 0.05,
-              fill: 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')',
+              fill: 'rgb(' + bright + ',' + bright + ',' + bright + ')',
               fx: (Math.random() * 2 - 1) * 1.5,
               fy: (Math.random() * 2 - 1) * 1.25,
               fz: 0.45 + Math.random() * 2.2,
@@ -362,23 +392,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
       ctx.clearRect(0, 0, W, H);
 
-      if (scrollY < aboutTop + 4) {
+      /* Background stars: always on, drifting upward, dimmed below the hero */
+      const starDim = 1 - 0.45 * smooth(heroH * 0.9, aboutTop, scrollY);
+      for (let i = 0; i < stars.length; i++) {
+        const d = stars[i];
+        const x = (((d.x + time * d.vx) % 1) + 1) % 1;
+        const y = (((d.y + time * d.vy) % 1) + 1) % 1;
+        const tw = 0.62 + 0.38 * Math.sin(time * d.tw + d.ph);
+        ctx.globalAlpha = d.a * starDim * tw;
+        ctx.fillStyle = d.fill;
+        ctx.fillRect(x * W, y * H, d.s, d.s);
+      }
+      ctx.globalAlpha = 1;
+
+      if (scrollY < aboutTop) {
         const minDim = Math.min(W, H);
         const cx = W * 0.5;
         const cy = H * 0.46;
         const heroT = clamp(scrollY / (heroH * 0.82), 0, 1);
-
-        /* Dust */
-        const dustAlpha = 1 - smooth(0.55, 0.95, heroT) * 0.5;
-        ctx.fillStyle = '#ffffff';
-        for (let i = 0; i < dust.length; i++) {
-          const d = dust[i];
-          const x = (((d.x + time * d.vx) % 1) + 1) % 1;
-          const y = (((d.y + time * d.vy) % 1) + 1) % 1;
-          const tw = 0.72 + 0.28 * Math.sin(time * 1.3 + d.ph);
-          ctx.globalAlpha = d.a * dustAlpha * tw;
-          ctx.fillRect(x * W, y * H, d.s, d.s);
-        }
 
         /* Flying thumbnails */
         const tileIn = smooth(0.42, 0.92, heroT);
@@ -643,7 +674,10 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================== */
   const dsaLive = document.getElementById('dsaLive');
   const dsaCard = document.getElementById('dsaLiveCard');
+  const expFloatCard = document.getElementById('experienceFloatCard');
   let loadDsaLive = () => {};
+  let loadExpLeetCode = () => Promise.resolve(null);
+  let lcData = null;
 
   if (dsaLive && dsaCard) {
     const LC_USER = 'amrittt_22';
@@ -655,9 +689,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const dsaReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let dsaLoaded = false;
-    let dsaLoading = false;
+    let lcInflight = null;
     let lcFetchedAt = 0;
-    let dsaRetryAt = 0;
+    let lcFailAt = 0;
 
     function showStaticPreview() {
       dsaCard.hidden = true;
@@ -712,7 +746,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lcLogoPath =
       'M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z';
 
-    function paintLcCard(profile, solved, contest, loading) {
+    function paintLcCard(container, profile, solved, contest, loading) {
       const hasLc = !!(solved && (solved.solvedProblem != null || solved.acSubmissionNum));
       const total = (solved && solved.solvedProblem) != null ? solved.solvedProblem : (solved && solved.acSubmissionNum && solved.acSubmissionNum[0] && solved.acSubmissionNum[0].count) || 0;
       const easy = (solved && solved.easySolved) || 0;
@@ -729,7 +763,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const max = Math.max(easy, medium, hard, 1);
       const dash = '&mdash;';
 
-      dsaCard.innerHTML =
+      container.innerHTML =
         '<div class="dsa-live-head">' +
         '<img class="dsa-live-avatar" src="' +
         esc((profile && profile.avatar) || 'assets/leetcode-avatar.png') +
@@ -742,25 +776,26 @@ document.addEventListener('DOMContentLoaded', () => {
         '<span class="dsa-live-badge"><span class="live-dot"></span>LIVE</span>' +
         '</div>' +
         '<div class="dsa-live-total">' +
-        (hasLc ? '<span class="dsa-live-big" id="dsaLiveTotal">0</span>' : '<span class="dsa-live-big is-muted">&mdash;</span>') +
+        (hasLc ? '<span class="dsa-live-big" data-lc="total">0</span>' : '<span class="dsa-live-big is-muted">&mdash;</span>') +
         '<span class="dsa-live-big-label">problems solved</span>' +
         '</div>' +
         '<div class="dsa-live-bars">' +
-        '<div class="dsa-live-bar"><span class="dsa-bar-label">Easy</span><span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="easy" data-count="' + easy + '"></span></span><span class="dsa-bar-value" id="dsaLiveEasy">' + (hasLc ? '0' : dash) + '</span></div>' +
-        '<div class="dsa-live-bar"><span class="dsa-bar-label">Medium</span><span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="medium" data-count="' + medium + '"></span></span><span class="dsa-bar-value" id="dsaLiveMedium">' + (hasLc ? '0' : dash) + '</span></div>' +
-        '<div class="dsa-live-bar"><span class="dsa-bar-label">Hard</span><span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="hard" data-count="' + hard + '"></span></span><span class="dsa-bar-value" id="dsaLiveHard">' + (hasLc ? '0' : dash) + '</span></div>' +
+        '<div class="dsa-live-bar"><span class="dsa-bar-label">Easy</span><span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="easy" data-count="' + easy + '"></span></span><span class="dsa-bar-value" data-lc="easy">' + (hasLc ? '0' : dash) + '</span></div>' +
+        '<div class="dsa-live-bar"><span class="dsa-bar-label">Medium</span><span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="medium" data-count="' + medium + '"></span></span><span class="dsa-bar-value" data-lc="medium">' + (hasLc ? '0' : dash) + '</span></div>' +
+        '<div class="dsa-live-bar"><span class="dsa-bar-label">Hard</span><span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="hard" data-count="' + hard + '"></span></span><span class="dsa-bar-value" data-lc="hard">' + (hasLc ? '0' : dash) + '</span></div>' +
         '</div>' +
         '<div class="dsa-live-meta">' +
         '<span>Rating <b>' + (rating != null ? rating : dash) + '</b></span>' +
         '<span>Rank <b>' + (rank != null ? '#' + rank.toLocaleString('en-US') : dash) + '</b></span>' +
         '</div>';
 
-      dsaCard.classList.add('is-ready');
-      dsaCard.classList.toggle('is-loading', !hasLc && !!loading);
+      container.hidden = false;
+      container.classList.add('is-ready');
+      container.classList.toggle('is-loading', !hasLc && !!loading);
       if (!hasLc) return;
 
       const fillBars = () => {
-        dsaCard.querySelectorAll('.dsa-bar-fill').forEach((bar) => {
+        container.querySelectorAll('.dsa-bar-fill').forEach((bar) => {
           const count = parseInt(bar.dataset.count, 10) || 0;
           bar.style.width = Math.max((count / max) * 100, count > 0 ? 8 : 0) + '%';
         });
@@ -768,35 +803,13 @@ document.addEventListener('DOMContentLoaded', () => {
       requestAnimationFrame(() => requestAnimationFrame(fillBars));
       setTimeout(fillBars, 80);
 
-      dsaCount(dsaCard.querySelector('#dsaLiveTotal'), total);
-      dsaCount(dsaCard.querySelector('#dsaLiveEasy'), easy);
-      dsaCount(dsaCard.querySelector('#dsaLiveMedium'), medium);
-      dsaCount(dsaCard.querySelector('#dsaLiveHard'), hard);
+      dsaCount(container.querySelector('[data-lc="total"]'), total);
+      dsaCount(container.querySelector('[data-lc="easy"]'), easy);
+      dsaCount(container.querySelector('[data-lc="medium"]'), medium);
+      dsaCount(container.querySelector('[data-lc="hard"]'), hard);
     }
 
-    loadDsaLive = async function loadDsaLive() {
-      if (dsaLoading) return;
-      const now = Date.now();
-      if (!dsaLoaded && now < dsaRetryAt) return;
-      const need = !dsaLoaded || now - lcFetchedAt > LC_REFRESH_MS;
-      if (!need) return;
-
-      dsaLoading = true;
-      if (!dsaLoaded) {
-        paintLcCard(null, null, null, true);
-        dsaCard.hidden = false;
-        dsaLive.dataset.state = 'live';
-      }
-
-      const cached = lcCacheGet();
-      if (cached) {
-        paintLcCard(cached.profile, cached.solved, cached.contest, false);
-        lcFetchedAt = Date.now();
-        dsaLoaded = true;
-        dsaLoading = false;
-        return;
-      }
-
+    async function lcRequest() {
       let profile = null;
       let solved = null;
       let contest = null;
@@ -837,23 +850,60 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (solved && solved.solvedProblem != null) {
-        paintLcCard(profile, solved, contest, false);
-        lcCacheSet({ profile: profile, solved: solved, contest: contest });
-        lcFetchedAt = Date.now();
-        dsaLoaded = true;
-      } else {
-        const stale = lcCacheGet(true);
-        if (stale) {
-          paintLcCard(stale.profile, stale.solved, stale.contest, false);
+        return { profile: profile, solved: solved, contest: contest };
+      }
+      return lcCacheGet(true);
+    }
+
+    // Shared by the DSA service card and the experience preview card.
+    function loadLeetCode() {
+      if (lcData && Date.now() - lcFetchedAt <= LC_REFRESH_MS) return Promise.resolve(lcData);
+      if (lcInflight) return lcInflight;
+      if (!lcData) {
+        if (lcFailAt && Date.now() - lcFailAt < 60 * 1000) return Promise.resolve(null);
+        const cached = lcCacheGet();
+        if (cached) {
+          lcData = cached;
           lcFetchedAt = Date.now();
-          dsaLoaded = true;
-        } else {
-          // Both sources unreachable — keep the static 425+ graphic.
-          showStaticPreview();
-          dsaRetryAt = Date.now() + 60 * 1000;
+          return Promise.resolve(lcData);
         }
       }
-      dsaLoading = false;
+      lcInflight = lcRequest()
+        .then((data) => {
+          lcInflight = null;
+          if (data) {
+            lcData = data;
+            lcFetchedAt = Date.now();
+            lcCacheSet(data);
+            return lcData;
+          }
+          lcFailAt = Date.now();
+          return null;
+        })
+        .catch(() => {
+          lcInflight = null;
+          lcFailAt = Date.now();
+          return null;
+        });
+      return lcInflight;
+    }
+    loadExpLeetCode = loadLeetCode;
+
+    loadDsaLive = async function loadDsaLive() {
+      if (dsaLoaded && Date.now() - lcFetchedAt <= LC_REFRESH_MS) return;
+      if (!dsaLoaded) {
+        if (dsaCard.hidden) paintLcCard(dsaCard, null, null, null, true);
+        dsaLive.dataset.state = 'live';
+      }
+      const data = await loadLeetCode();
+      if (data) {
+        paintLcCard(dsaCard, data.profile, data.solved, data.contest, false);
+        dsaLive.dataset.state = 'live';
+        dsaLoaded = true;
+      } else if (!dsaLoaded) {
+        // Both sources unreachable — keep the static 425+ graphic.
+        showStaticPreview();
+      }
     };
   }
 
@@ -925,9 +975,10 @@ document.addEventListener('DOMContentLoaded', () => {
     floatRAF = null;
   }
 
-  if (expFloat && expFloatImg) {
+  if (expFloat && expFloatImg && expFloatCard) {
     let cycleTimer = null;
     let swapTimer = null;
+    let hoverToken = 0;
 
     const stopExpCycle = () => {
       if (cycleTimer) {
@@ -942,25 +993,58 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     expRows.forEach((row) => {
-      // A row can list several previews (comma separated) to cycle through.
+      // A row can list several previews (comma separated) to cycle through,
+      // or ask for the live LeetCode card with data-live="leetcode".
       const previews = (row.dataset.previews || row.dataset.preview || '')
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
+      const isLiveLc = row.dataset.live === 'leetcode';
 
       row.addEventListener('mouseenter', () => {
         stopExpCycle();
-        if (!previews.length) {
+        hoverToken += 1;
+        if (!previews.length && !isLiveLc) {
           expFloat.classList.remove('is-visible');
           return;
         }
-        let index = 0;
-        expFloatImg.src = previews[0];
-        expFloatImg.style.opacity = '1';
         expFloat.style.left = '0px';
         expFloat.style.top = '0px';
         expFloat.style.marginLeft = '-120px';
         expFloat.style.marginTop = '-165px';
+
+        if (isLiveLc) {
+          // Same live LeetCode card as the "Core Programming & DSA" service row.
+          const token = hoverToken;
+          if (lcData) {
+            paintLcCard(expFloatCard, lcData.profile, lcData.solved, lcData.contest, false);
+          } else {
+            paintLcCard(expFloatCard, null, null, null, true);
+          }
+          expFloatImg.hidden = true;
+          expFloatCard.hidden = false;
+          expFloat.classList.add('is-visible');
+          loadExpLeetCode().then((data) => {
+            if (token !== hoverToken) return;
+            if (data) {
+              paintLcCard(expFloatCard, data.profile, data.solved, data.contest, false);
+              expFloatImg.hidden = true;
+              expFloatCard.hidden = false;
+            } else {
+              // Both sources down — show the static graphic instead.
+              expFloatCard.hidden = true;
+              expFloatImg.src = 'assets/leetcode-stats.svg';
+              expFloatImg.hidden = false;
+            }
+          });
+          return;
+        }
+
+        let index = 0;
+        expFloatCard.hidden = true;
+        expFloatImg.hidden = false;
+        expFloatImg.src = previews[0];
+        expFloatImg.style.opacity = '1';
         expFloat.classList.add('is-visible');
 
         if (previews.length > 1) {
@@ -984,6 +1068,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       row.addEventListener('mouseleave', () => {
         stopExpCycle();
+        hoverToken += 1;
         expFloat.classList.remove('is-visible');
       });
     });

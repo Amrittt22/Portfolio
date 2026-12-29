@@ -49,6 +49,9 @@ The portfolio is organized into four sections:
 
 ## Interactive features
 
+- Intro: on page load the A mark draws in the center of a dark screen, then
+  flies to the logo slot in the top bar while the hero fades in. It skips for
+  reduced motion and deep links.
 - Canvas particle field: the portrait dissolves into a flying cloud of project
   thumbnails as you scroll, and returns when you go back to the top.
 - Scroll-driven project switcher with a clickable project card and a left
@@ -60,8 +63,9 @@ The portfolio is organized into four sections:
   split, rating, and rank) on first open, with a backup stats source and a
   static fallback.
 - Cursor-following previews in the experience list; the Full-Stack & Systems
-  Developer row cycles through all five project cards, while the education row
-  shows no project preview.
+  Developer row cycles through all five project cards, the Competitive Problem
+  Solving row shows the same live LeetCode card as the DSA service row (with the
+  static graphic as fallback), and the education row shows no project preview.
 - Responsive layout with reduced-motion support.
 
 ## Local development
