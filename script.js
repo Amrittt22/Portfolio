@@ -1,267 +1,671 @@
 /**
- * AMRITANSHU SINGH — PORTFOLIO INTERACTIONS
- * Rebuilt to match the reference demo exactly.
+ * AMRITANSHU SINGH — PORTFOLIO
+ * Dark particle-field rebuild.
+ *
+ * 1. Project database
+ * 2. IST clock (top bar)
+ * 3. Canvas field: pixel-mosaic portrait → flying work thumbnails
+ * 4. Scroll-driven work selector
+ * 5. Project detail panel
+ * 6. Live LeetCode stats card
+ * 7. Service rows accordion
+ * 8. Experience cursor preview
+ * 9. Reveal on scroll + mailto fallback + hero name fit
  */
 document.addEventListener('DOMContentLoaded', () => {
   /* ==========================================================
      01 · PROJECT DATABASE
      ========================================================== */
+  const WORK_ORDER = ['dayflow', 'devflow', 'redis-leaderboard', 'stratadb', 'zonify'];
+
   const PROJECTS = {
     dayflow: {
-      title: "DayFlow",
-      type: "/Full-Stack HRMS",
-      badge: "LIVE PLATFORM",
-      tags: ["Full Stack", "HRMS"],
+      short: 'HR platform',
+      title: 'DayFlow',
+      type: '/Full-Stack HRMS',
+      tags: ['Full Stack', 'HRMS'],
       desc: "A modern Human Resource Management System that brings employees, HR teams, attendance, leave, payroll, announcements, real-time chat, and Google Meet collaboration into one unified workspace. Built on a custom 'Paper Motion' design system with TypeScript and React.js (tRPC) on the frontend, and Node.js, Express, and TypeScript on the backend with role-based access for Employee and HR/Admin views.",
-      service: "Full-Stack Development, UI/UX",
-      tools: "TypeScript · React.js · tRPC · Tailwind CSS · Node.js · Express · PostgreSQL",
-      shots: ["assets/dayflow-workspace.png", "assets/dayflow-bulletin.png", "assets/dayflow-actions.png"],
-      action: { label: "Live Preview", url: "https://dayflowhrm-eq7f4z79.manus.space/app" }
+      service: 'Full-Stack Development, UI/UX',
+      tools: 'TypeScript · React.js · tRPC · Tailwind CSS · Node.js · Express · PostgreSQL',
+      shots: ['assets/dayflow-workspace.png', 'assets/dayflow-bulletin.png', 'assets/dayflow-actions.png'],
+      action: { label: 'Live Preview', url: 'https://dayflowhrm-eq7f4z79.manus.space/app' }
     },
     devflow: {
-      title: "DevFlow",
-      type: "/Collaboration Platform",
-      badge: "IN DEVELOPMENT",
-      tags: ["Collaboration", "GitHub Integration"],
-      desc: "A full-stack collaboration platform for software teams to create workspaces, manage projects, organize tasks, and track progress — Kanban boards with drag-and-drop status changes, list and calendar views, labels, member assignments, email invitations with expiry validation, and workspace-scoped roles (Owner / Admin / Member). Express REST API with server-side Supabase bearer-token verification and a Prisma-backed PostgreSQL database. Kanban planning, GitHub integration, and sprint analytics on the roadmap.",
-      service: "Full-Stack Development, Team Collaboration",
-      tools: "TypeScript · React · Express · Supabase · Prisma 7 · Tailwind CSS",
-      shots: ["assets/devflow-dashboard.png", "assets/devflow-board.png", "assets/devflow-sprints.png"],
-      action: { label: "View on GitHub", url: "https://github.com/Amrittt22/DevFlow" }
+      short: 'Team collaboration',
+      title: 'DevFlow',
+      type: '/Collaboration Platform',
+      tags: ['Collaboration', 'GitHub Integration'],
+      desc: 'A full-stack collaboration platform for software teams to create workspaces, manage projects, organize tasks, and track progress — Kanban boards with drag-and-drop status changes, list and calendar views, labels, member assignments, email invitations with expiry validation, and workspace-scoped roles (Owner / Admin / Member). Express REST API with server-side Supabase bearer-token verification and a Prisma-backed PostgreSQL database. Kanban planning, GitHub integration, and sprint analytics on the roadmap.',
+      service: 'Full-Stack Development, Team Collaboration',
+      tools: 'TypeScript · React · Express · Supabase · Prisma 7 · Tailwind CSS',
+      shots: ['assets/devflow-dashboard.png', 'assets/devflow-board.png', 'assets/devflow-sprints.png'],
+      action: { label: 'View on GitHub', url: 'https://github.com/Amrittt22/DevFlow' }
     },
-    "redis-leaderboard": {
-      title: "Redis Leaderboard",
-      type: "/Open Source API",
-      badge: "OPEN SOURCE",
-      tags: ["Redis", "Docker"],
-      desc: "A live leaderboard app with a browser frontend and JSON API served from the same Node.js + Express server. It displays the top 10 users with scores and ranks, refreshes automatically every five seconds, increments post-view counters, and looks up individual ranks. Redis Sorted Sets (ZSET) power the atomic score updates and rank lookups, and Docker Compose starts the app and Redis together so a clone runs anywhere without installing Redis.",
-      service: "Backend & Data Systems",
-      tools: "Node.js · Express · Redis Sorted Sets · Docker Compose · REST API",
-      shots: ["assets/redis-leaderboard.svg"],
-      action: { label: "View on GitHub", url: "https://github.com/Amrittt22/live-leaderboard-using-redis" }
-    },
-    zonify: {
-      title: "Zonify",
-      type: "/Browser Extension",
-      badge: "CHROME EXTENSION",
-      tags: ["Chrome MV3", "React"],
-      desc: "A Pomodoro focus timer and site blocker for Chrome built on Manifest V3 with TypeScript, React 18, Vite, and @crxjs/vite-plugin — no accounts, no remote code. The live timer survives closing the popup, declarativeNetRequest blocking runs only during focus sessions with a blocked-page countdown, and an options page manages the blocklist, timer settings, and stats. An optional opt-in weekly insights service (with a mock-mode backend on Render) delivers AI summaries of aggregate weekly numbers without ever seeing raw browsing data. Ships with CI, tests, and tagged releases.",
-      service: "Developer Tools & Extensions",
-      tools: "TypeScript · React 18 · Vite · CRXJS · declarativeNetRequest · Node.js API",
-      shots: ["assets/zonify-extension.svg"],
-      action: { label: "View on GitHub", url: "https://github.com/Amrittt22/Zonify-Extension" }
+    'redis-leaderboard': {
+      short: 'Redis leaderboard',
+      title: 'Redis Leaderboard',
+      type: '/Open Source API',
+      tags: ['Redis', 'Docker'],
+      desc: 'A live leaderboard app with a browser frontend and JSON API served from the same Node.js + Express server. It displays the top 10 users with scores and ranks, refreshes automatically every five seconds, increments post-view counters, and looks up individual ranks. Redis Sorted Sets (ZSET) power the atomic score updates and rank lookups, and Docker Compose starts the app and Redis together so a clone runs anywhere without installing Redis.',
+      service: 'Backend & Data Systems',
+      tools: 'Node.js · Express · Redis Sorted Sets · Docker Compose · REST API',
+      shots: ['assets/redis-leaderboard.svg'],
+      action: { label: 'View on GitHub', url: 'https://github.com/Amrittt22/live-leaderboard-using-redis' }
     },
     stratadb: {
-      title: "StrataDB",
-      type: "/LSM-Tree Storage Engine",
-      badge: "LIVE PROJECT",
-      tags: ["C++17", "React Dashboard"],
-      desc: "A persistent C++17 LSM-tree key-value storage engine with a live React dashboard. Writes append to a binary WAL and apply to a SkipList-backed MemTable; at the flush threshold the MemTable becomes an immutable SSTable with a Bloom filter and an advanced manifest checkpoint. Reads merge the MemTable and SSTables by sequence number, tombstones mark deletes until compaction, and recovery replays the WAL after the checkpoint. A small C++ HTTP API exposes PUT, GET, DELETE, ordered range scan, records, and stats, and the dark-theme dashboard provides CRUD, range scan, statistics, and a Data Explorer. Ships with a GoogleTest suite (110 tests) and a repeatable local benchmark.",
-      service: "Systems Engineering, Backend & Data Systems",
-      tools: "C++17 · CMake · cpp-httplib · GoogleTest · React 19 · TypeScript · Vite · Docker · Railway · Vercel",
-      shots: ["assets/stratadb-dashboard.png"],
-      action: { label: "View on GitHub", url: "https://github.com/Amrittt22/StrataDB" }
+      short: 'Storage engine',
+      title: 'StrataDB',
+      type: '/LSM-Tree Storage Engine',
+      tags: ['C++17', 'React Dashboard'],
+      desc: 'A persistent C++17 LSM-tree key-value storage engine with a live React dashboard. Writes append to a binary WAL and apply to a SkipList-backed MemTable; at the flush threshold the MemTable becomes an immutable SSTable with a Bloom filter and an advanced manifest checkpoint. Reads merge the MemTable and SSTables by sequence number, tombstones mark deletes until compaction, and recovery replays the WAL after the checkpoint. A small C++ HTTP API exposes PUT, GET, DELETE, ordered range scan, records, and stats, and the dark-theme dashboard provides CRUD, range scan, statistics, and a Data Explorer. Ships with a GoogleTest suite (110 tests) and a repeatable local benchmark.',
+      service: 'Systems Engineering, Backend & Data Systems',
+      tools: 'C++17 · CMake · cpp-httplib · GoogleTest · React 19 · TypeScript · Vite · Docker · Railway · Vercel',
+      shots: ['assets/stratadb-dashboard.png'],
+      action: { label: 'View on GitHub', url: 'https://github.com/Amrittt22/StrataDB' }
+    },
+    zonify: {
+      short: 'Focus timer',
+      title: 'Zonify',
+      type: '/Browser Extension',
+      tags: ['Chrome MV3', 'React'],
+      desc: 'A Pomodoro focus timer and site blocker for Chrome built on Manifest V3 with TypeScript, React 18, Vite, and @crxjs/vite-plugin — no accounts, no remote code. The live timer survives closing the popup, declarativeNetRequest blocking runs only during focus sessions with a blocked-page countdown, and an options page manages the blocklist, timer settings, and stats. An optional opt-in weekly insights service (with a mock-mode backend on Render) delivers AI summaries of aggregate weekly numbers without ever seeing raw browsing data. Ships with CI, tests, and tagged releases.',
+      service: 'Developer Tools & Extensions',
+      tools: 'TypeScript · React 18 · Vite · CRXJS · declarativeNetRequest · Node.js API',
+      shots: ['assets/zonify-extension.svg'],
+      action: { label: 'View on GitHub', url: 'https://github.com/Amrittt22/Zonify-Extension' }
     }
   };
 
   const esc = (str) =>
     String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   /* ==========================================================
-     02 · WORK FILTERS
+     02 · IST CLOCK (top bar "Based in")
      ========================================================== */
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const workCards = document.querySelectorAll('.work-card');
+  const clockEl = document.getElementById('istClock');
+  if (clockEl) {
+    const tick = () => {
+      try {
+        clockEl.textContent = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(new Date());
+      } catch (err) {
+        clockEl.textContent = 'IST';
+      }
+    };
+    tick();
+    setInterval(tick, 15000);
+  }
 
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach((b) => {
-        b.classList.toggle('is-active', b === btn);
-        b.setAttribute('aria-selected', String(b === btn));
-      });
+  /* ==========================================================
+     03 · CANVAS FIELD
+     Hero: pixel-mosaic portrait sampled from assets/portrait-cutout.png
+     Work: flying cloud of project thumbnails
+     ========================================================== */
+  (function initField() {
+    const canvas = document.getElementById('field');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-      const filter = btn.dataset.filter;
-      workCards.forEach((card) => {
-        const show = filter === 'all' || card.dataset.category === filter;
-        card.classList.toggle('is-hidden-by-filter', !show);
+    const heroEl = document.getElementById('hero');
+    const heroContentEl = document.querySelector('.hero-content');
+    const topbarEl = document.querySelector('.topbar');
+    const workEl = document.getElementById('work');
+    const aboutEl = document.getElementById('about');
+    const card = document.getElementById('activeCard');
+    const cardImg = document.getElementById('activeCardImg');
+    const chipText = document.getElementById('activeChipText');
+    const idxEl = document.getElementById('workIndex');
+    const nameEl = document.getElementById('workName');
+    const typeEl = document.getElementById('workType');
+    const countEl = document.getElementById('workCount');
+    const labelBtn = document.getElementById('workLabel');
+    const backHome = document.getElementById('backHome');
+
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const smooth = (a, b, v) => {
+      const t = clamp((v - a) / (b - a), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    /* ---------- Background dust ---------- */
+    const dust = [];
+    for (let i = 0; i < 150; i++) {
+      dust.push({
+        x: Math.random(),
+        y: Math.random(),
+        s: Math.random() < 0.16 ? 2.2 : 1.4,
+        a: 0.16 + Math.random() * 0.55,
+        vx: (Math.random() - 0.5) * 0.006,
+        vy: -(0.002 + Math.random() * 0.007),
+        ph: Math.random() * Math.PI * 2
       });
+    }
+
+    /* ---------- Portrait particles ---------- */
+    const cells = [];
+    let portraitReady = false;
+
+    const PALETTE = [
+      [255, 93, 93],
+      [255, 179, 71],
+      [255, 224, 102],
+      [110, 231, 183],
+      [90, 209, 255],
+      [108, 140, 255],
+      [192, 132, 252],
+      [255, 138, 216],
+      [255, 255, 255]
+    ];
+
+    let gridCols = 118;
+
+    function buildPortrait() {
+      const img = new Image();
+      img.onload = () => {
+        const GW = 118;
+        gridCols = GW;
+        const GH = Math.max(8, Math.round((GW * img.height) / img.width));
+        const off = document.createElement('canvas');
+        off.width = GW;
+        off.height = GH;
+        const octx = off.getContext('2d', { willReadFrequently: true });
+        if (!octx) return;
+        octx.drawImage(img, 0, 0, GW, GH);
+        let data;
+        try {
+          data = octx.getImageData(0, 0, GW, GH).data;
+        } catch (err) {
+          return;
+        }
+
+        // Remove the white studio background connected to the image border
+        // (flood fill), so the white shirt inside the cutout stays intact.
+        const bg = new Uint8Array(GW * GH);
+        const isLight = (x, y) => {
+          const i = (y * GW + x) * 4;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const mx = Math.max(r, g, b);
+          const mn = Math.min(r, g, b);
+          return mx > 228 && mx - mn < 30;
+        };
+        // Seed top, left and right edges only — the white shirt touches the
+        // bottom edge of the photo, so the bottom edge is not a seed.
+        const stack = [];
+        for (let x = 0; x < GW; x++) {
+          stack.push([x, 0]);
+        }
+        for (let y = 0; y < GH; y++) {
+          stack.push([0, y], [GW - 1, y]);
+        }
+        while (stack.length) {
+          const pair = stack.pop();
+          const x = pair[0];
+          const y = pair[1];
+          if (x < 0 || y < 0 || x >= GW || y >= GH) continue;
+          const k = y * GW + x;
+          if (bg[k] || !isLight(x, y)) continue;
+          bg[k] = 1;
+          stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+        }
+
+        for (let y = 0; y < GH; y++) {
+          for (let x = 0; x < GW; x++) {
+            const k = y * GW + x;
+            if (bg[k]) continue;
+            const i = k * 4;
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const a = data[i + 3];
+            if (a < 40) continue;
+            if (Math.random() < 0.015) continue;
+
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            const mx = Math.max(r, g, b);
+            const mn = Math.min(r, g, b);
+            const sat = mx > 0 ? (mx - mn) / mx : 0;
+            let rgb;
+            if (Math.random() < 0.08) {
+              // A few confetti squares for the reference look.
+              rgb = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+            } else if (sat > 0.22 && lum > 0.2) {
+              // Skin tones: keep the natural warm color, slightly lifted.
+              rgb = [
+                Math.min(255, Math.round(r * 1.12 + 8)),
+                Math.min(255, Math.round(g * 1.08 + 4)),
+                Math.min(255, Math.round(b * 1.04 + 2))
+              ];
+            } else {
+              // Lift dark hair and blazer so the whole photo reads on black.
+              const bright = Math.min(255, Math.round(52 + 205 * Math.pow(lum, 0.8)));
+              rgb = [bright, bright, Math.min(255, bright + 3)];
+            }
+
+            cells.push({
+              u: (x + 0.5) / GW,
+              v: (y + 0.5) / GH,
+              k: 0.9 + Math.random() * 0.22,
+              a: 0.95 + Math.random() * 0.05,
+              fill: 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')',
+              fx: (Math.random() * 2 - 1) * 1.5,
+              fy: (Math.random() * 2 - 1) * 1.25,
+              fz: 0.45 + Math.random() * 2.2,
+              ph: Math.random() * Math.PI * 2
+            });
+          }
+        }
+        portraitReady = true;
+      };
+      img.src = 'assets/portrait-cutout.png';
+    }
+    buildPortrait();
+
+    /* ---------- Flying project thumbnails ---------- */
+    const tileImgs = WORK_ORDER.map((key) => {
+      const im = new Image();
+      im.src = PROJECTS[key].shots[0];
+      return im;
     });
-  });
+
+    const TILE_COUNT = 100;
+    const tiles = [];
+    for (let i = 0; i < TILE_COUNT; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const rad = Math.sqrt(Math.random()) * 1.06;
+      tiles.push({
+        img: i % tileImgs.length,
+        x: Math.cos(ang) * rad,
+        y: Math.sin(ang) * rad * 0.94,
+        z: Math.random(),
+        size: 22 + Math.random() * 22
+      });
+    }
+
+    /* ---------- Scroll-driven work selector ---------- */
+    let activeIdx = -1;
+
+    function setActive(idx) {
+      if (idx === activeIdx) return;
+      activeIdx = idx;
+      const key = WORK_ORDER[idx];
+      const p = PROJECTS[key];
+      if (!p) return;
+      if (idxEl) idxEl.textContent = String(idx + 1).padStart(3, '0');
+      if (nameEl) nameEl.textContent = p.title;
+      if (typeEl) typeEl.textContent = p.type.replace(/^\//, '');
+      if (countEl) countEl.textContent = idx + 1 + ' of ' + WORK_ORDER.length + ' works';
+      if (chipText) chipText.textContent = p.short;
+      if (cardImg && cardImg.getAttribute('src') !== p.shots[0]) {
+        cardImg.src = p.shots[0];
+        cardImg.alt = p.title + ' preview';
+      }
+      if (card) {
+        card.dataset.project = key;
+        card.classList.remove('is-swapping');
+        void card.offsetWidth;
+        card.classList.add('is-swapping');
+      }
+      if (labelBtn) {
+        labelBtn.dataset.project = key;
+        labelBtn.setAttribute('aria-label', 'Open details for ' + p.title);
+      }
+    }
+
+    if (backHome) {
+      backHome.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+    }
+
+    /* ---------- Render loop ---------- */
+    const start = performance.now();
+
+    function frame(now) {
+      const time = reduceMotion ? 0 : (now - start) / 1000;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+
+      const heroH = heroEl ? heroEl.offsetHeight : H;
+      const workTop = workEl ? workEl.offsetTop : H;
+      const workH = workEl ? workEl.offsetHeight : H;
+      const aboutTop = aboutEl ? aboutEl.offsetTop : Number.MAX_SAFE_INTEGER;
+      const vh = window.innerHeight;
+
+      const span = Math.max(1, workH - vh);
+      const pRaw = clamp((scrollY - workTop) / span, 0, 1);
+      const idx = clamp(Math.floor(pRaw * WORK_ORDER.length), 0, WORK_ORDER.length - 1);
+      setActive(idx);
+
+      ctx.clearRect(0, 0, W, H);
+
+      if (scrollY < aboutTop + 4) {
+        const minDim = Math.min(W, H);
+        const cx = W * 0.5;
+        const cy = H * 0.46;
+        const heroT = clamp(scrollY / (heroH * 0.82), 0, 1);
+
+        /* Dust */
+        const dustAlpha = 1 - smooth(0.55, 0.95, heroT) * 0.5;
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < dust.length; i++) {
+          const d = dust[i];
+          const x = (((d.x + time * d.vx) % 1) + 1) % 1;
+          const y = (((d.y + time * d.vy) % 1) + 1) % 1;
+          const tw = 0.72 + 0.28 * Math.sin(time * 1.3 + d.ph);
+          ctx.globalAlpha = d.a * dustAlpha * tw;
+          ctx.fillRect(x * W, y * H, d.s, d.s);
+        }
+
+        /* Flying thumbnails */
+        const tileIn = smooth(0.42, 0.92, heroT);
+        if (tileIn > 0.01 && scrollY >= heroH * 0.35) {
+          const flight = pRaw * WORK_ORDER.length * 1.1 + time * 0.016;
+          const items = [];
+          for (let i = 0; i < tiles.length; i++) {
+            const t = tiles[i];
+            const z = (((t.z - flight) % 1) + 1) % 1;
+            const zz = 0.2 + z * 2.5;
+            items.push({ t: t, zz: zz, s: 1 / zz });
+          }
+          items.sort((a, b) => b.zz - a.zz);
+
+          const spread = minDim * 0.42;
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            const im = tileImgs[it.t.img];
+            if (!im || !im.complete || !im.naturalWidth) continue;
+            const s = it.s;
+            const w = it.t.size * s * 1.55;
+            const h = it.t.size * s;
+            const x = cx + it.t.x * spread * s;
+            const y = cy + it.t.y * spread * s * 0.9;
+            if (x + w * 0.5 < 0 || x - w * 0.5 > W || y + h * 0.5 < 0 || y - h * 0.5 > H) continue;
+
+            let a = clamp((it.zz - 0.2) / 0.17, 0, 1);
+            a *= tileIn * 0.92;
+            if (a <= 0.01) continue;
+
+            const rx = x - w * 0.5;
+            const ry = y - h * 0.5;
+            const rad = Math.min(w, h) * 0.1;
+            ctx.globalAlpha = a;
+            ctx.save();
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(rx, ry, w, h, rad);
+            else ctx.rect(rx, ry, w, h);
+            ctx.clip();
+            const ir = im.naturalWidth / im.naturalHeight;
+            const br = w / h;
+            let sw;
+            let sh;
+            let sx;
+            let sy;
+            if (ir > br) {
+              sh = im.naturalHeight;
+              sw = sh * br;
+              sx = (im.naturalWidth - sw) / 2;
+              sy = 0;
+            } else {
+              sw = im.naturalWidth;
+              sh = sw / br;
+              sx = 0;
+              sy = (im.naturalHeight - sh) / 2;
+            }
+            ctx.drawImage(im, sx, sy, sw, sh, rx, ry, w, h);
+            ctx.restore();
+          }
+        }
+
+        /* Portrait particles */
+        if (portraitReady && cells.length && heroT < 1) {
+          const pAlpha = 1 - smooth(0.7, 1, heroT);
+          // Fit the whole square photo between the top bar and the hero text.
+          const topbarH = topbarEl ? topbarEl.offsetHeight : 84;
+          const contentH = heroContentEl ? heroContentEl.offsetHeight : 230;
+          const padTop = topbarH + 8;
+          const availH = Math.max(160, heroH - padTop - contentH - 26);
+          const boxH = Math.min(availH, W * 0.94, 860);
+          const boxW = boxH;
+          const boxL = (W - boxW) / 2;
+          const boxT = padTop + Math.max(0, (availH - boxH) / 2);
+          const cellSize = boxW / (gridCols || 118);
+          const ang = time * 0.05 + scrollY * 0.0011;
+          const ca = Math.cos(ang);
+          const sa = Math.sin(ang);
+          const R = minDim * 0.5;
+          // Eased scatter: starts slowly, then the photo breaks apart fast.
+          const e = heroT < 0.5 ? 4 * heroT * heroT * heroT : 1 - Math.pow(-2 * heroT + 2, 3) / 2;
+
+          for (let i = 0; i < cells.length; i++) {
+            const c = cells[i];
+            const hx = boxL + c.u * boxW;
+            const hy = boxT + c.v * boxH;
+            let px = hx;
+            let py = hy;
+            const baseSz = Math.max(1.4, cellSize * c.k);
+            let sz = baseSz;
+            if (e > 0.001) {
+              const s = 1 / c.fz;
+              const fxr = c.fx * ca - c.fy * sa;
+              const fyr = c.fx * sa + c.fy * ca;
+              const gx = cx + fxr * R * s * 0.82;
+              const gy = cy + fyr * R * s * 0.66;
+              px = hx + (gx - hx) * e;
+              py = hy + (gy - hy) * e;
+              sz = baseSz + (baseSz * s * 0.8 - baseSz) * e;
+            }
+            if (px < -12 || px > W + 12 || py < -12 || py > H + 12) continue;
+            ctx.globalAlpha = c.a * pAlpha * (0.95 + 0.05 * Math.sin(time * 1.7 + c.ph));
+            ctx.fillStyle = c.fill;
+            ctx.fillRect(px, py, sz, sz);
+          }
+        }
+
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  })();
 
   /* ==========================================================
-     03 · PROJECT DETAIL PAGE
+     04 · PROJECT DETAIL PANEL
      ========================================================== */
-  const projectPage = document.getElementById('projectPage');
-  const projectBackBtn = document.getElementById('projectBackBtn');
-  const projectTags = document.getElementById('projectTags');
+  const panel = document.getElementById('projectPanel');
+  const projectClose = document.getElementById('projectClose');
+  const projectCopy = document.getElementById('projectCopy');
+  const projectAction = document.getElementById('projectAction');
+  const projectKicker = document.getElementById('projectKicker');
+  const projectTitle = document.getElementById('projectTitle');
+  const projectDesc = document.getElementById('projectDesc');
   const projectService = document.getElementById('projectService');
   const projectTools = document.getElementById('projectTools');
-  const projectTitle = document.getElementById('projectTitle');
-  const projectType = document.getElementById('projectType');
-  const projectDesc = document.getElementById('projectDesc');
-  const projectActions = document.getElementById('projectActions');
   const projectShots = document.getElementById('projectShots');
 
-  let scrollYLock = 0;
-  let currentPageKey = null;
-
-  function fillProjectAndPrecomputeShots(pageEl) {
-    projectPage.querySelectorAll('.project-shot img').forEach((img) => {
-      if (pageEl instanceof Element && pageEl.contains(img)) {
-        /* noop — placeholder for future preload hooks */
-      }
-    });
-  }
+  let currentKey = null;
+  let copyTimer = 0;
 
   function openProject(key) {
     const p = PROJECTS[key];
-    if (!p) return;
-
-    currentPageKey = key;
-    projectTitle.textContent = p.title;
-    projectType.textContent = p.type;
-    projectDesc.textContent = p.desc;
-    projectService.textContent = p.service;
-    projectTools.textContent = p.tools;
-
-    projectTags.innerHTML = p.tags.map((t) => `<span class="tag-pill">${esc(t)}</span>`).join('');
-
-    projectActions.innerHTML = p.action
-      ? `<a class="btn-dark" href="${esc(p.action.url)}" target="_blank" rel="noopener noreferrer">
-           <span>${esc(p.action.label)}</span>
-           <span class="btn-arrow" aria-hidden="true">↗</span>
-         </a>
-         <a class="btn-light" href="mailto:amritanshusingh2205@gmail.com">
-           <span>Contact Me</span>
-         </a>`
-      : `<span class="tag-pill" style="display:inline-flex;align-items:center;padding:12px 20px;font-size:.85rem;">Coming Soon</span>
-         <a class="btn-light" href="mailto:amritanshusingh2205@gmail.com">
-           <span>Contact Me</span>
-         </a>`;
-
-    projectShots.innerHTML = p.shots
-      .map((src) => `<figure class="project-shot"><img src="${esc(src)}" alt="${esc(p.title)} preview" loading="lazy" decoding="async" /></figure>`)
-      .join('');
-
-    const badge = projectPage.querySelector('.nav-status-pill');
-    if (badge) {
-      badge.setAttribute('data-badge', p.badge);
+    if (!panel || !p) return;
+    currentKey = key;
+    if (projectKicker) projectKicker.textContent = p.tags.join(' · ');
+    if (projectTitle) projectTitle.textContent = p.title;
+    if (projectDesc) projectDesc.textContent = p.desc;
+    if (projectService) projectService.textContent = p.service;
+    if (projectTools) projectTools.textContent = p.tools;
+    if (projectShots) {
+      projectShots.innerHTML = p.shots
+        .map(
+          (src) =>
+            '<figure class="panel-shot"><img src="' +
+            esc(src) +
+            '" alt="' +
+            esc(p.title) +
+            ' preview" loading="lazy" decoding="async" /></figure>'
+        )
+        .join('');
     }
-
-    scrollYLock = window.scrollY;
-    document.body.style.overflow = 'hidden';
-    projectPage.classList.add('is-open');
-    projectPage.setAttribute('aria-hidden', 'false');
-    projectPage.querySelector('.project-page-scroll').scrollTop = 0;
-    projectBackBtn.focus({ preventScroll: true });
+    if (projectAction) {
+      projectAction.innerHTML = p.action
+        ? '<a class="pill-white" href="' +
+          esc(p.action.url) +
+          '" target="_blank" rel="noopener noreferrer"><span>' +
+          esc(p.action.label) +
+          '</span><span aria-hidden="true">↗</span></a>'
+        : '';
+    }
+    if (projectCopy) projectCopy.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span>Copy link</span>';
+    panel.classList.add('is-open');
+    panel.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('panel-open');
+    panel.scrollTop = 0;
+    if (projectClose) projectClose.focus({ preventScroll: true });
   }
 
   function closeProject() {
-    projectPage.classList.remove('is-open');
-    projectPage.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    window.scrollTo({ top: scrollYLock, behavior: 'instant' in window ? 'auto' : 'auto' });
+    if (!panel || !panel.classList.contains('is-open')) return;
+    panel.classList.remove('is-open');
+    panel.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('panel-open');
   }
 
-  projectBackBtn.addEventListener('click', closeProject);
-  projectPage.addEventListener('click', (e) => {
-    if (e.target === projectPage) closeProject();
-  });
+  const workCard = document.getElementById('activeCard');
+  const workLabel = document.getElementById('workLabel');
+  if (workCard) workCard.addEventListener('click', () => openProject(workCard.dataset.project));
+  if (workLabel) workLabel.addEventListener('click', () => openProject(workLabel.dataset.project));
+  if (projectClose) projectClose.addEventListener('click', closeProject);
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && projectPage.classList.contains('is-open')) closeProject();
+    if (e.key === 'Escape') closeProject();
   });
 
-  workCards.forEach((card) => {
-    card.addEventListener('click', () => openProject(card.dataset.project));
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openProject(card.dataset.project);
-      }
-    });
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('role', 'link');
-    card.setAttribute('aria-label', `Open project details`);
+  document.addEventListener('click', (e) => {
+    if (!panel || !panel.classList.contains('is-open')) return;
+    const t = e.target instanceof Element ? e.target : null;
+    if (!t) return;
+    if (panel.contains(t)) return;
+    if (t.closest('#activeCard, #workLabel')) return;
+    closeProject();
   });
 
-  /* ==========================================================
-     04 · SERVICE ROWS (hover-open like the demo)
-     ========================================================== */
-  const serviceRows = document.querySelectorAll('.service-row');
+  document.querySelectorAll('[data-close-panel]').forEach((link) => {
+    link.addEventListener('click', closeProject);
+  });
 
-  // On touch devices there is no hover — rows open on tap instead.
-  const isTouch = window.matchMedia('(hover: none)').matches || 'ontouchstart' in window;
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
 
-  function openServiceRow(row) {
-    serviceRows.forEach((other) => {
-      if (other !== row) {
-        other.classList.remove('is-open');
-        other.querySelector('.service-row-head').setAttribute('aria-expanded', 'false');
-        other.querySelector('.service-arrow').textContent = '↗';
-      }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (err) {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+
+  if (projectCopy) {
+    projectCopy.addEventListener('click', () => {
+      if (!currentKey) return;
+      const url = location.origin + location.pathname + '#project=' + currentKey;
+      copyText(url).then((ok) => {
+        const label = projectCopy.querySelector('span');
+        if (!label) return;
+        label.textContent = ok ? 'Link copied ✓' : 'Copy failed';
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          label.textContent = 'Copy link';
+        }, 1600);
+      });
     });
-    row.classList.add('is-open');
-    row.querySelector('.service-row-head').setAttribute('aria-expanded', 'true');
-    row.querySelector('.service-arrow').textContent = '✕';
+  }
 
-    // Kick off the live DSA fetch when its row opens (covers mobile taps).
-    if (row.querySelector('#dsaLive')) {
-      try { loadDsaLive(); } catch (e) { /* not ready yet */ }
+  // Deep link: #project=<key>
+  const hashMatch = location.hash.match(/^#project=(.+)$/);
+  if (hashMatch) {
+    const deepKey = decodeURIComponent(hashMatch[1]);
+    if (PROJECTS[deepKey]) {
+      const idx = WORK_ORDER.indexOf(deepKey);
+      const workEl = document.getElementById('work');
+      if (workEl) {
+        const vh = window.innerHeight;
+        const span = Math.max(1, workEl.offsetHeight - vh);
+        const targetTop = workEl.offsetTop + (span * (idx + 0.5)) / WORK_ORDER.length;
+        window.scrollTo(0, targetTop);
+      }
+      openProject(deepKey);
     }
   }
 
-  function closeServiceRow(row) {
-    row.classList.remove('is-open');
-    row.querySelector('.service-row-head').setAttribute('aria-expanded', 'false');
-    row.querySelector('.service-arrow').textContent = '↗';
-  }
-
-  serviceRows.forEach((row) => {
-    if (!isTouch) {
-      row.addEventListener('mouseenter', () => openServiceRow(row));
-      row.addEventListener('mouseleave', () => closeServiceRow(row));
-    }
-
-    const head = row.querySelector('.service-row-head');
-    head.addEventListener('click', () => {
-      row.classList.contains('is-open') ? closeServiceRow(row) : openServiceRow(row);
-    });
-  });
-
   /* ==========================================================
-     05 · LIVE DSA HOVER PANEL
-     Fetches your real LeetCode numbers live the first time the
-     "Core Programming & DSA" row is hovered, and renders them in
-     an animated card on top of the static preview. Uses:
-       · alfa-leetcode-api  — live profile / solved / contest data
-       · CountUp.js (CDN)   — animated number counters
-     GfG removed its public stats API, so its line shows the real
-     avatar + handle and keeps a static fallback everywhere else.
+     05 · LIVE LEETCODE STATS CARD
+     Fetches real LeetCode numbers the first time the
+     "Core Programming & DSA" row opens, with localStorage cache.
      ========================================================== */
   const dsaLive = document.getElementById('dsaLive');
   const dsaCard = document.getElementById('dsaLiveCard');
-  const dsaGfgCard = document.getElementById('dsaLiveGfgCard');
+  let loadDsaLive = () => {};
 
-  if (dsaLive && dsaCard && dsaGfgCard) {
-    const card = dsaCard;
-    const gfgCard = dsaGfgCard;
+  if (dsaLive && dsaCard) {
     const LC_USER = 'amrittt_22';
     const LC_API = 'https://alfa-leetcode-api.onrender.com/' + LC_USER;
-    const GFG_USER = 'amritansh35xf';
-    const GFG_PAGE = 'https://www.geeksforgeeks.org/user/' + GFG_USER + '/';
-    const GFG_PROXY = 'https://r.jina.ai/' + GFG_PAGE;
-    const GFG_CACHE_KEY = 'amritanshu-gfg-live-v2';
-    const GFG_TTL_MS = 2 * 60 * 1000;
+    const LC_FALLBACK_API = 'https://leetcode-api-faisalshohag.vercel.app/' + LC_USER;
     const LC_REFRESH_MS = 10 * 60 * 1000;
-    const LC_CACHE_KEY = 'amritanshu-lc-live-v1';
+    const LC_CACHE_KEY = 'amritanshu-lc-live-v3';
     const LC_TTL_MS = 10 * 60 * 1000;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dsaReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     let dsaLoaded = false;
     let dsaLoading = false;
     let lcFetchedAt = 0;
-    let gfgFetchedAt = 0;
+    let dsaRetryAt = 0;
 
-    async function dsaFetch(url, timeoutMs = 12000) {
+    function showStaticPreview() {
+      dsaCard.hidden = true;
+      dsaLive.dataset.state = 'static';
+      dsaCard.classList.remove('is-loading');
+    }
+
+    async function dsaFetch(url, timeoutMs = 15000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -273,98 +677,29 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    /* GfG has no public stats API — their user page server-renders a JSON
-       blob with the real numbers (coding score, solved count, institute
-       rank). r.jina.ai proxies it with permissive CORS. Kept in
-       localStorage for only 5 min so a newly solved problem shows up
-       without hammering the proxy. */
-    function gfgCacheGet(allowStale = false) {
-      try {
-        const raw = JSON.parse(localStorage.getItem(GFG_CACHE_KEY) || 'null');
-        if (!raw || !raw.d || (raw.d.score == null && raw.d.solved == null)) return null;
-        if (allowStale || Date.now() - raw.t < GFG_TTL_MS) return raw.d;
-      } catch (cacheErr) { /* private mode etc. — fetch live instead */ }
-      return null;
-    }
-
     function lcCacheGet(allowStale = false) {
       try {
         const raw = JSON.parse(localStorage.getItem(LC_CACHE_KEY) || 'null');
         if (!raw || !raw.d || !raw.d.solved) return null;
         if (allowStale || Date.now() - raw.t < LC_TTL_MS) return raw.d;
-      } catch (cacheErr) { /* private mode etc. — fetch live instead */ }
+      } catch (cacheErr) {
+        /* storage unavailable — fetch live instead */
+      }
       return null;
     }
 
     function lcCacheSet(data) {
       try {
         localStorage.setItem(LC_CACHE_KEY, JSON.stringify({ t: Date.now(), d: data }));
-      } catch (cacheErr) { /* storage unavailable — non-fatal */ }
-    }
-
-    function parseGfg(html) {
-      const flat = html.replace(/\\/g, '');
-      const grab = (re) => {
-        const m = flat.match(re);
-        return m ? parseInt(m[1], 10) : null;
-      };
-      const data = {
-        score: grab(/"score":(\d+),"monthly_score/),
-        solved: grab(/"total_problems_solved":(\d+)/),
-        rank: grab(/"institute_rank":(\d+)/),
-      };
-      if (data.score == null && data.solved == null) throw new Error('no stats in page');
-      return data;
-    }
-
-    async function fetchGfgOnce() {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
-      // The reader proxy caches per URL, so a minute-stamped query keeps
-      // repeats cheap while still fetching a fresh copy of the profile.
-      const cacheBust = '?t=' + Math.floor(Date.now() / 60000);
-      try {
-        const res = await fetch(GFG_PROXY + cacheBust, {
-          headers: { 'X-Return-Format': 'html' },
-          signal: controller.signal,
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return parseGfg(await res.text());
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function fetchGfgLive() {
-      const cached = gfgCacheGet();
-      if (cached) return cached;
-      try {
-        const data = await fetchGfgOnce();
-        gfgCacheSet(data);
-        return data;
-      } catch (firstErr) {
-        // The reader proxy occasionally rate-limits — one retry is enough.
-        await new Promise((r) => setTimeout(r, 900));
-        try {
-          const data = await fetchGfgOnce();
-          gfgCacheSet(data);
-          return data;
-        } catch (secondErr) {
-          // Fall back to stale cached data rather than showing an error,
-          // so a transient proxy failure never wipes the last known stats.
-          const stale = gfgCacheGet(true);
-          if (stale) return stale;
-          throw secondErr;
-        }
+      } catch (cacheErr) {
+        /* non-fatal */
       }
     }
 
     function dsaCount(el, value) {
       if (!el) return;
       const final = value.toLocaleString('en-US');
-      if (window.countUp && window.countUp.CountUp && value > 0 && !reduceMotion) {
-        // Animated count, with a safety run just in case the tab never
-        // paints frames (minimized/hidden window).
+      if (window.countUp && window.countUp.CountUp && value > 0 && !dsaReduce) {
         new window.countUp.CountUp(el, value, { duration: 1.2 }).start();
         setTimeout(() => {
           if (!el.textContent || el.textContent === '0') el.textContent = final;
@@ -374,258 +709,337 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    const lcLogoPath = 'M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z';
-    const gfgLogoPath = 'M21.45 14.315c-.143.28-.334.532-.565.745a3.691 3.691 0 0 1-1.104.695 4.51 4.51 0 0 1-3.116-.016 3.79 3.79 0 0 1-2.135-2.078 3.571 3.571 0 0 1-.13-.353h7.418a4.26 4.26 0 0 1-.368 1.008zm-11.99-.654a3.793 3.793 0 0 1-2.134 2.078 4.51 4.51 0 0 1-3.117.016 3.7 3.7 0 0 1-1.104-.695 2.652 2.652 0 0 1-.564-.745 4.221 4.221 0 0 1-.368-1.006H9.59c-.038.12-.08.238-.13.352zm14.501-1.758a3.849 3.849 0 0 0-.082-.475l-9.634-.008a3.932 3.932 0 0 1 1.143-2.348c.363-.35.79-.625 1.26-.809a3.97 3.97 0 0 1 4.484.957l1.521-1.49a5.7 5.7 0 0 0-1.922-1.357 6.283 6.283 0 0 0-2.544-.49 6.35 6.35 0 0 0-2.405.457 6.007 6.007 0 0 0-1.963 1.276 6.142 6.142 0 0 0-1.325 1.94 5.862 5.862 0 0 0-.466 1.864h-.063a5.857 5.857 0 0 0-.467-1.865 6.13 6.13 0 0 0-1.325-1.939A6 6 0 0 0 8.21 6.34a6.698 6.698 0 0 0-4.949.031A5.708 5.708 0 0 0 1.34 7.73l1.52 1.49a4.166 4.166 0 0 1 4.484-.958c.47.184.898.46 1.26.81.368.36.66.792.859 1.268.146.344.242.708.285 1.08l-9.635.008A4.714 4.714 0 0 0 0 12.457a6.493 6.493 0 0 0 .345 2.127 4.927 4.927 0 0 0 1.08 1.783c.528.56 1.17 1 1.88 1.293a6.454 6.454 0 0 0 2.504.457c.824.005 1.64-.15 2.404-.457a5.986 5.986 0 0 0 1.964-1.277 6.116 6.116 0 0 0 1.686-3.076h.273a6.13 6.13 0 0 0 1.686 3.077 5.99 5.99 0 0 0 1.964 1.276 6.345 6.345 0 0 0 2.405.457 6.45 6.45 0 0 0 2.502-.457 5.42 5.42 0 0 0 1.882-1.293 4.928 4.928 0 0 0 1.08-1.783A6.52 6.52 0 0 0 24 12.457a4.757 4.757 0 0 0-.039-.554z';
+    const lcLogoPath =
+      'M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z';
 
-    /* LeetCode card — `loading` only affects the subtle pulse while the
-       free API cold-starts; the card itself is shown immediately. */
     function paintLcCard(profile, solved, contest, loading) {
       const hasLc = !!(solved && (solved.solvedProblem != null || solved.acSubmissionNum));
-      const total = solved?.solvedProblem ?? solved?.acSubmissionNum?.[0]?.count ?? 0;
-      const easy = solved?.easySolved ?? 0;
-      const medium = solved?.mediumSolved ?? 0;
-      const hard = solved?.hardSolved ?? 0;
-      const rating = contest?.contestRating ? Math.round(contest.contestRating) : null;
-      const rank = contest?.contestGlobalRanking ?? profile?.ranking ?? null;
+      const total = (solved && solved.solvedProblem) != null ? solved.solvedProblem : (solved && solved.acSubmissionNum && solved.acSubmissionNum[0] && solved.acSubmissionNum[0].count) || 0;
+      const easy = (solved && solved.easySolved) || 0;
+      const medium = (solved && solved.mediumSolved) || 0;
+      const hard = (solved && solved.hardSolved) || 0;
+      const rating = contest && contest.contestRating ? Math.round(contest.contestRating) : null;
+      const rank =
+        profile && profile.ranking != null
+          ? profile.ranking
+          : contest && contest.contestGlobalRanking != null
+          ? contest.contestGlobalRanking
+          : null;
+      const displayName = (profile && profile.name) || 'LeetCode';
       const max = Math.max(easy, medium, hard, 1);
       const dash = '&mdash;';
 
-      card.innerHTML = `
-        <div class="dsa-live-head">
-          <img class="dsa-live-avatar" src="assets/leetcode-avatar.png" alt="" />
-          <div class="dsa-live-id">
-            <span class="dsa-live-name">LeetCode</span>
-            <span class="dsa-live-handle">@${profile?.username ?? LC_USER}</span>
-          </div>
-          <svg class="dsa-live-glyph" viewBox="0 0 24 24" fill="#FFA116"><path d="${lcLogoPath}"/></svg>
-          <span class="dsa-live-badge"><span class="live-dot"></span>LIVE</span>
-        </div>
-        <div class="dsa-live-total">
-          ${hasLc ? '<span class="dsa-live-big" id="dsaLiveTotal">0</span>' : `<span class="dsa-live-big is-muted">${dash}</span>`}
-          <span class="dsa-live-big-label">problems solved</span>
-        </div>
-        <div class="dsa-live-bars">
-          <div class="dsa-live-bar">
-            <span class="dsa-bar-label">Easy</span>
-            <span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="easy" data-count="${easy}"></span></span>
-            <span class="dsa-bar-value" id="dsaLiveEasy">${hasLc ? '0' : dash}</span>
-          </div>
-          <div class="dsa-live-bar">
-            <span class="dsa-bar-label">Medium</span>
-            <span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="medium" data-count="${medium}"></span></span>
-            <span class="dsa-bar-value" id="dsaLiveMedium">${hasLc ? '0' : dash}</span>
-          </div>
-          <div class="dsa-live-bar">
-            <span class="dsa-bar-label">Hard</span>
-            <span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="hard" data-count="${hard}"></span></span>
-            <span class="dsa-bar-value" id="dsaLiveHard">${hasLc ? '0' : dash}</span>
-          </div>
-        </div>
-        <div class="dsa-live-meta">
-          <span>Rating <b>${rating ?? dash}</b></span>
-          <span>Rank <b>${rank != null ? '#' + rank.toLocaleString('en-US') : dash}</b></span>
-        </div>`;
+      dsaCard.innerHTML =
+        '<div class="dsa-live-head">' +
+        '<img class="dsa-live-avatar" src="' +
+        esc((profile && profile.avatar) || 'assets/leetcode-avatar.png') +
+        '" alt="" onerror="this.onerror=null;this.src=&#39;assets/leetcode-avatar.png&#39;" />' +
+        '<div class="dsa-live-id">' +
+        '<span class="dsa-live-name">' + esc(displayName) + '</span>' +
+        '<span class="dsa-live-handle">@' + esc((profile && profile.username) || LC_USER) + '</span>' +
+        '</div>' +
+        '<svg class="dsa-live-glyph" viewBox="0 0 24 24" fill="#FFA116"><path d="' + lcLogoPath + '"/></svg>' +
+        '<span class="dsa-live-badge"><span class="live-dot"></span>LIVE</span>' +
+        '</div>' +
+        '<div class="dsa-live-total">' +
+        (hasLc ? '<span class="dsa-live-big" id="dsaLiveTotal">0</span>' : '<span class="dsa-live-big is-muted">&mdash;</span>') +
+        '<span class="dsa-live-big-label">problems solved</span>' +
+        '</div>' +
+        '<div class="dsa-live-bars">' +
+        '<div class="dsa-live-bar"><span class="dsa-bar-label">Easy</span><span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="easy" data-count="' + easy + '"></span></span><span class="dsa-bar-value" id="dsaLiveEasy">' + (hasLc ? '0' : dash) + '</span></div>' +
+        '<div class="dsa-live-bar"><span class="dsa-bar-label">Medium</span><span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="medium" data-count="' + medium + '"></span></span><span class="dsa-bar-value" id="dsaLiveMedium">' + (hasLc ? '0' : dash) + '</span></div>' +
+        '<div class="dsa-live-bar"><span class="dsa-bar-label">Hard</span><span class="dsa-bar-track"><span class="dsa-bar-fill" data-difficulty="hard" data-count="' + hard + '"></span></span><span class="dsa-bar-value" id="dsaLiveHard">' + (hasLc ? '0' : dash) + '</span></div>' +
+        '</div>' +
+        '<div class="dsa-live-meta">' +
+        '<span>Rating <b>' + (rating != null ? rating : dash) + '</b></span>' +
+        '<span>Rank <b>' + (rank != null ? '#' + rank.toLocaleString('en-US') : dash) + '</b></span>' +
+        '</div>';
 
-      card.classList.add('is-ready');
-      card.classList.toggle('is-loading', !hasLc && !!loading);
+      dsaCard.classList.add('is-ready');
+      dsaCard.classList.toggle('is-loading', !hasLc && !!loading);
       if (!hasLc) return;
 
       const fillBars = () => {
-        card.querySelectorAll('.dsa-bar-fill').forEach((bar) => {
-          const count = parseInt(bar.dataset.count, 10);
+        dsaCard.querySelectorAll('.dsa-bar-fill').forEach((bar) => {
+          const count = parseInt(bar.dataset.count, 10) || 0;
           bar.style.width = Math.max((count / max) * 100, count > 0 ? 8 : 0) + '%';
         });
       };
-
-      // Animate bars on the next frames, with a timeout fallback so the
-      // card still fills even if the tab never paints (minimized window).
       requestAnimationFrame(() => requestAnimationFrame(fillBars));
       setTimeout(fillBars, 80);
 
-      dsaCount(card.querySelector('#dsaLiveTotal'), total);
-      dsaCount(card.querySelector('#dsaLiveEasy'), easy);
-      dsaCount(card.querySelector('#dsaLiveMedium'), medium);
-      dsaCount(card.querySelector('#dsaLiveHard'), hard);
+      dsaCount(dsaCard.querySelector('#dsaLiveTotal'), total);
+      dsaCount(dsaCard.querySelector('#dsaLiveEasy'), easy);
+      dsaCount(dsaCard.querySelector('#dsaLiveMedium'), medium);
+      dsaCount(dsaCard.querySelector('#dsaLiveHard'), hard);
     }
 
-    function paintGfgCard(data, status) {
-      const hasGfg = !!(data && (data.score != null || data.solved != null));
-      const note = status === 'loading' ? 'Fetching live stats&hellip;' : 'Live stats unavailable right now';
-      const body = hasGfg
-        ? `<div class="dsa-live-total">
-             <span class="dsa-live-big" id="dsaGfgScore">0</span>
-             <span class="dsa-live-big-label">coding score</span>
-           </div>
-           <div class="dsa-live-stats">
-             <div class="dsa-live-stat"><span>Solved</span><b id="dsaGfgSolved">0</b></div>
-             ${data.rank != null ? `<div class="dsa-live-stat"><span>Institute rank</span><b>#${data.rank}</b></div>` : ''}
-           </div>`
-        : `<div class="dsa-live-total">
-             <span class="dsa-live-big is-muted">&mdash;</span>
-             <span class="dsa-live-big-label">coding score</span>
-           </div>
-           <div class="dsa-live-stats">
-             <div class="dsa-live-stat"><span>Solved</span><b>&mdash;</b></div>
-             <div class="dsa-live-stat"><span>Institute rank</span><b>&mdash;</b></div>
-           </div>
-           <p class="dsa-live-note">${note}</p>`;
-
-      gfgCard.innerHTML = `
-        <div class="dsa-live-head">
-          <img class="dsa-live-avatar" src="assets/gfg-avatar.png" alt="" />
-          <div class="dsa-live-id">
-            <span class="dsa-live-name">GeeksforGeeks</span>
-            <span class="dsa-live-handle">@${GFG_USER}</span>
-          </div>
-          <svg class="dsa-live-glyph" viewBox="0 0 24 24" fill="#2f8d46"><path d="${gfgLogoPath}"/></svg>
-          <span class="dsa-live-badge"><span class="live-dot"></span>LIVE</span>
-        </div>
-        ${body}`;
-
-      gfgCard.classList.add('is-ready');
-      gfgCard.classList.toggle('is-loading', status === 'loading');
-      if (!hasGfg) return;
-
-      if (data.score != null) dsaCount(gfgCard.querySelector('#dsaGfgScore'), data.score);
-      if (data.solved != null) dsaCount(gfgCard.querySelector('#dsaGfgSolved'), data.solved);
-    }
-
-    async function loadDsaLive() {
+    loadDsaLive = async function loadDsaLive() {
       if (dsaLoading) return;
-
       const now = Date.now();
-      const needLc = !dsaLoaded || now - lcFetchedAt > LC_REFRESH_MS;
-      const needGfg = !dsaLoaded || now - gfgFetchedAt > GFG_TTL_MS;
-      if (!needLc && !needGfg) return;
+      if (!dsaLoaded && now < dsaRetryAt) return;
+      const need = !dsaLoaded || now - lcFetchedAt > LC_REFRESH_MS;
+      if (!need) return;
 
       dsaLoading = true;
-
       if (!dsaLoaded) {
-        // First load: show both profile cards immediately so the hover
-        // always responds, then stream the live numbers in.
         paintLcCard(null, null, null, true);
-        paintGfgCard(null, 'loading');
         dsaCard.hidden = false;
-        gfgCard.hidden = false;
         dsaLive.dataset.state = 'live';
       }
-      // On a background refresh the cards stay exactly as they are — the
-      // numbers just update in place when the new data lands.
 
-      const lcPromise = needLc
-        ? (async () => {
-            const cached = lcCacheGet();
-            if (cached) {
-              paintLcCard(cached.profile, cached.solved, cached.contest, false);
-              lcFetchedAt = Date.now();
-              return true;
-            }
-            try {
-              const [profile, solved, contest] = await Promise.all([
-                dsaFetch(LC_API).catch(() => null),
-                dsaFetch(LC_API + '/solved').catch(() => null),
-                dsaFetch(LC_API + '/contest').catch(() => null),
-              ]);
-              if (!solved) throw new Error('no solved data');
-              let finalContest = contest;
-              if (!finalContest) {
-                const stale = lcCacheGet(true);
-                if (stale && stale.contest) finalContest = stale.contest;
-              }
-              paintLcCard(profile, solved, finalContest, false);
-              lcCacheSet({ profile, solved, contest: finalContest });
-              lcFetchedAt = Date.now();
-              return true;
-            } catch (lcErr) {
-              const stale = lcCacheGet(true);
-              if (stale) {
-                paintLcCard(stale.profile, stale.solved, stale.contest, false);
-                lcFetchedAt = Date.now();
-                return true;
-              }
-              if (!dsaLoaded) paintLcCard(null, null, null, false);
-              return false;
-            }
-          })()
-        : Promise.resolve(true);
+      const cached = lcCacheGet();
+      if (cached) {
+        paintLcCard(cached.profile, cached.solved, cached.contest, false);
+        lcFetchedAt = Date.now();
+        dsaLoaded = true;
+        dsaLoading = false;
+        return;
+      }
 
-      const gfgPromise = needGfg
-        ? fetchGfgLive()
-            .then((data) => {
-              if (data && (data.score != null || data.solved != null)) {
-                paintGfgCard(data, 'ready');
-                gfgFetchedAt = Date.now();
-                return true;
-              }
-              if (!dsaLoaded) paintGfgCard(null, 'error');
-              return false;
-            })
-            .catch(() => {
-              if (!dsaLoaded) paintGfgCard(null, 'error');
-              return false;
-            })
-        : Promise.resolve(true);
+      let profile = null;
+      let solved = null;
+      let contest = null;
 
-      const [lcOk, gfgOk] = await Promise.all([lcPromise, gfgPromise]);
+      // Primary source: alfa-leetcode-api (profile, solved split, contest rating)
+      try {
+        const results = await Promise.all([
+          dsaFetch(LC_API).catch(() => null),
+          dsaFetch(LC_API + '/solved').catch(() => null),
+          dsaFetch(LC_API + '/contest').catch(() => null)
+        ]);
+        profile = results[0];
+        solved = results[1];
+        contest = results[2];
+      } catch (err) {
+        /* fall through to the backup source */
+      }
+
+      // Backup source: public LeetCode stats API (solved split + global rank)
+      if (!solved || solved.solvedProblem == null) {
+        try {
+          const alt = await dsaFetch(LC_FALLBACK_API);
+          if (alt && alt.totalSolved != null) {
+            solved = {
+              solvedProblem: alt.totalSolved,
+              easySolved: alt.easySolved || 0,
+              mediumSolved: alt.mediumSolved || 0,
+              hardSolved: alt.hardSolved || 0
+            };
+            profile = Object.assign({}, profile || {}, {
+              username: (profile && profile.username) || LC_USER,
+              ranking: (profile && profile.ranking != null) ? profile.ranking : (alt.ranking != null ? alt.ranking : null)
+            });
+          }
+        } catch (err) {
+          /* both sources failed */
+        }
+      }
+
+      if (solved && solved.solvedProblem != null) {
+        paintLcCard(profile, solved, contest, false);
+        lcCacheSet({ profile: profile, solved: solved, contest: contest });
+        lcFetchedAt = Date.now();
+        dsaLoaded = true;
+      } else {
+        const stale = lcCacheGet(true);
+        if (stale) {
+          paintLcCard(stale.profile, stale.solved, stale.contest, false);
+          lcFetchedAt = Date.now();
+          dsaLoaded = true;
+        } else {
+          // Both sources unreachable — keep the static 425+ graphic.
+          showStaticPreview();
+          dsaRetryAt = Date.now() + 60 * 1000;
+        }
+      }
       dsaLoading = false;
-      // If nothing loaded, leave the cards up but retry on the next hover.
-      dsaLoaded = dsaLoaded || lcOk || gfgOk;
-    }
-
-    const dsaRow = dsaLive.closest('.service-row');
-    if (dsaRow) {
-      // Always load — reduced-motion only skips the animations, not the data.
-      dsaRow.addEventListener('mouseenter', loadDsaLive);
-      dsaRow.addEventListener('click', loadDsaLive);
-    }
+    };
   }
 
   /* ==========================================================
-     06 · EXPERIENCE FLOATING CURSOR PREVIEW
+     06 · SERVICE ROWS (hover-open on desktop, tap on touch)
+     ========================================================== */
+  const serviceRows = document.querySelectorAll('.svc-row');
+  const isTouch = window.matchMedia('(hover: none)').matches || 'ontouchstart' in window;
+
+  function openServiceRow(row) {
+    serviceRows.forEach((other) => {
+      if (other !== row) {
+        other.classList.remove('is-open');
+        const head = other.querySelector('.svc-head');
+        const arrow = other.querySelector('.svc-arrow');
+        if (head) head.setAttribute('aria-expanded', 'false');
+        if (arrow) arrow.textContent = '↗';
+      }
+    });
+    row.classList.add('is-open');
+    const head = row.querySelector('.svc-head');
+    const arrow = row.querySelector('.svc-arrow');
+    if (head) head.setAttribute('aria-expanded', 'true');
+    if (arrow) arrow.textContent = '✕';
+
+    if (row.querySelector('#dsaLive')) {
+      try {
+        loadDsaLive();
+      } catch (err) {
+        /* not ready yet */
+      }
+    }
+  }
+
+  function closeServiceRow(row) {
+    row.classList.remove('is-open');
+    const head = row.querySelector('.svc-head');
+    const arrow = row.querySelector('.svc-arrow');
+    if (head) head.setAttribute('aria-expanded', 'false');
+    if (arrow) arrow.textContent = '↗';
+  }
+
+  serviceRows.forEach((row) => {
+    if (!isTouch) {
+      row.addEventListener('mouseenter', () => openServiceRow(row));
+      row.addEventListener('mouseleave', () => closeServiceRow(row));
+    }
+    const head = row.querySelector('.svc-head');
+    if (head) {
+      head.addEventListener('click', () => {
+        row.classList.contains('is-open') ? closeServiceRow(row) : openServiceRow(row);
+      });
+    }
+  });
+
+  /* ==========================================================
+     07 · EXPERIENCE FLOATING CURSOR PREVIEW
      ========================================================== */
   const expFloat = document.getElementById('experienceFloat');
   const expFloatImg = document.getElementById('experienceFloatImg');
-  const expRows = document.querySelectorAll('.experience-row');
+  const expRows = document.querySelectorAll('.exp-row');
 
   let floatRAF = null;
   let floatX = 0;
   let floatY = 0;
 
   function floatLoop() {
-    expFloat.style.transform = 'translate(' + floatX + 'px, ' + floatY + 'px)';
+    if (expFloat) expFloat.style.transform = 'translate(' + floatX + 'px, ' + floatY + 'px)';
     floatRAF = null;
   }
 
-  function scheduleFloat() {
-    if (!floatRAF) floatRAF = requestAnimationFrame(floatLoop);
+  if (expFloat && expFloatImg) {
+    let cycleTimer = null;
+    let swapTimer = null;
+
+    const stopExpCycle = () => {
+      if (cycleTimer) {
+        clearInterval(cycleTimer);
+        cycleTimer = null;
+      }
+      if (swapTimer) {
+        clearTimeout(swapTimer);
+        swapTimer = null;
+      }
+      expFloatImg.style.opacity = '1';
+    };
+
+    expRows.forEach((row) => {
+      // A row can list several previews (comma separated) to cycle through.
+      const previews = (row.dataset.previews || row.dataset.preview || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      row.addEventListener('mouseenter', () => {
+        stopExpCycle();
+        if (!previews.length) {
+          expFloat.classList.remove('is-visible');
+          return;
+        }
+        let index = 0;
+        expFloatImg.src = previews[0];
+        expFloatImg.style.opacity = '1';
+        expFloat.style.left = '0px';
+        expFloat.style.top = '0px';
+        expFloat.style.marginLeft = '-120px';
+        expFloat.style.marginTop = '-165px';
+        expFloat.classList.add('is-visible');
+
+        if (previews.length > 1) {
+          cycleTimer = setInterval(() => {
+            index = (index + 1) % previews.length;
+            const next = previews[index];
+            expFloatImg.style.opacity = '0';
+            swapTimer = setTimeout(() => {
+              expFloatImg.src = next;
+              expFloatImg.style.opacity = '1';
+            }, 140);
+          }, 1100);
+        }
+      });
+
+      row.addEventListener('mousemove', (e) => {
+        floatX = e.clientX;
+        floatY = e.clientY;
+        if (!floatRAF) floatRAF = requestAnimationFrame(floatLoop);
+      });
+
+      row.addEventListener('mouseleave', () => {
+        stopExpCycle();
+        expFloat.classList.remove('is-visible');
+      });
+    });
   }
 
-  expRows.forEach((row) => {
-    row.addEventListener('mouseenter', () => {
-      expFloatImg.src = row.dataset.preview;
-      expFloat.style.left = '0px';
-      expFloat.style.top = '0px';
-      expFloat.style.marginLeft = '-135px'; // center horizontally under cursor
-      expFloat.style.marginTop = '-190px'; // lift above cursor
-      expFloat.classList.add('is-visible');
-    });
+  /* ==========================================================
+     08 · REVEAL ON SCROLL
+     ========================================================== */
+  const revealTargets = document.querySelectorAll(
+    '.section .eyebrow, .section .display, .section .lead, .about-stats, .section-sub, .svc-row, .exp-row, .contact-title, .contact-side, .contact-socials, .site-footer'
+  );
 
-    row.addEventListener('mousemove', (e) => {
-      floatX = e.clientX;
-      floatY = e.clientY;
-      scheduleFloat();
-    });
-
-    row.addEventListener('mouseleave', () => {
-      expFloat.classList.remove('is-visible');
-    });
-  });
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    revealTargets.forEach((el) => el.classList.add('is-inview'));
+  } else {
+    revealTargets.forEach((el) => el.classList.add('reveal'));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-inview');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+    );
+    revealTargets.forEach((el) => io.observe(el));
+  }
 
   /* ==========================================================
-     MAILTO FALLBACK
-     Desktop browsers without a configured mail app silently
-     ignore mailto: links. If nothing takes over the window,
-     open a Gmail compose tab so the email always opens.
+     09 · HERO NAME FIT (edge-to-edge, like the reference)
+     ========================================================== */
+  function fitHeroName() {
+    const hero = document.getElementById('hero');
+    const span = document.getElementById('heroNameText');
+    if (!hero || !span) return;
+    const cs = getComputedStyle(hero);
+    const gutter = parseFloat(cs.paddingLeft) || 24;
+    const avail = hero.clientWidth - gutter * 2 - 4;
+    span.style.fontSize = '100px';
+    const w = span.getBoundingClientRect().width || 1;
+    let size = (100 * avail) / w * 0.995;
+    size = Math.min(size, 300, window.innerHeight * 0.28);
+    span.style.fontSize = size.toFixed(2) + 'px';
+  }
+  fitHeroName();
+  window.addEventListener('resize', fitHeroName);
+  window.addEventListener('load', fitHeroName);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitHeroName).catch(() => {});
+  }
+
+  /* ==========================================================
+     10 · MAILTO FALLBACK
+     Open a Gmail compose tab when no mail handler takes over.
      ========================================================== */
   document.addEventListener('click', (event) => {
     const target =
@@ -638,77 +1052,11 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     if (!address) return;
 
-    // Prevent the browser's "Open Outlook/mail app?" prompt and any blank
-    // tabs: handle the click ourselves and open a webmail composer directly.
     event.preventDefault();
     window.open(
       'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(address),
       '_blank',
       'noopener'
     );
-  });
-
-  /* ==========================================================
-     MOBILE MENU
-     ========================================================== */
-  const navToggle = document.getElementById('navToggle');
-  const mobileMenu = document.getElementById('mobileMenu');
-  if (navToggle && mobileMenu) {
-    const closeMenu = () => {
-      navToggle.classList.remove('is-open');
-      navToggle.setAttribute('aria-expanded', 'false');
-      mobileMenu.classList.remove('is-open');
-      mobileMenu.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-    };
-    const openMenu = () => {
-      navToggle.classList.add('is-open');
-      navToggle.setAttribute('aria-expanded', 'true');
-      mobileMenu.classList.add('is-open');
-      mobileMenu.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-    };
-    navToggle.addEventListener('click', () => {
-      mobileMenu.classList.contains('is-open') ? closeMenu() : openMenu();
-    });
-    mobileMenu.addEventListener('click', (e) => {
-      if (e.target === mobileMenu) closeMenu();
-    });
-    mobileMenu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeMenu);
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mobileMenu.classList.contains('is-open')) closeMenu();
-    });
-  }
-
-  /* ==========================================================
-     06 · SUBTLE REVEAL-ON-SCROLL
-     ========================================================== */
-  const revealTargets = document.querySelectorAll(
-    '.work-heading, .work-toolbar, .work-card, .service-heading, .service-row, .experience-head-row, .experience-row, .contact-main, .site-footer'
-  );
-
-  revealTargets.forEach((el) => el.classList.add('reveal'));
-
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-inview');
-          io.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
-  );
-
-  revealTargets.forEach((el) => io.observe(el));
-
-  /* ==========================================================
-     07 · PROJECT PAGE FOCUS SANITY
-     ========================================================== */
-  document.querySelectorAll('.project-shot img').forEach((img) => {
-    img.addEventListener('load', () => img.classList.add('is-loaded'));
   });
 });
