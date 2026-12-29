@@ -31,6 +31,7 @@ The portfolio is organized into five sections:
 | [DevFlow](https://github.com/Amrittt22/DevFlow) | Team collaboration platform with workspaces, projects, Kanban, list and calendar views, labels, assignments, invitations, and workspace roles. | In development |
 | [Live Leaderboard Using Redis](https://github.com/Amrittt22/live-leaderboard-using-redis) | Node.js and Express leaderboard backed by Redis Sorted Sets, with a browser UI, JSON API, automatic refresh, and Docker Compose setup. | Open source |
 | [Zonify](https://github.com/Amrittt22/Zonify-Extension) | Manifest V3 Chrome focus timer and site blocker with persistent timers, declarative blocking, options, statistics, CI, and tagged releases. | Chrome extension |
+| [StrataDB](https://github.com/Amrittt22/StrataDB) | Persistent C++17 LSM-tree key-value engine with WAL, SkipList MemTable, SSTables, Bloom filters, compaction, a C++ HTTP API, and a React dashboard. | Live project |
 
 ## Technology
 

@@ -50,6 +50,17 @@ document.addEventListener('DOMContentLoaded', () => {
       tools: "TypeScript · React 18 · Vite · CRXJS · declarativeNetRequest · Node.js API",
       shots: ["assets/zonify-extension.svg"],
       action: { label: "View on GitHub", url: "https://github.com/Amrittt22/Zonify-Extension" }
+    },
+    stratadb: {
+      title: "StrataDB",
+      type: "/LSM-Tree Storage Engine",
+      badge: "LIVE PROJECT",
+      tags: ["C++17", "React Dashboard"],
+      desc: "A persistent C++17 LSM-tree key-value storage engine with a live React dashboard. Writes append to a binary WAL and apply to a SkipList-backed MemTable; at the flush threshold the MemTable becomes an immutable SSTable with a Bloom filter and an advanced manifest checkpoint. Reads merge the MemTable and SSTables by sequence number, tombstones mark deletes until compaction, and recovery replays the WAL after the checkpoint. A small C++ HTTP API exposes PUT, GET, DELETE, ordered range scan, records, and stats, and the dark-theme dashboard provides CRUD, range scan, statistics, and a Data Explorer. Ships with a GoogleTest suite (110 tests) and a repeatable local benchmark.",
+      service: "Systems Engineering, Backend & Data Systems",
+      tools: "C++17 · CMake · cpp-httplib · GoogleTest · React 19 · TypeScript · Vite · Docker · Railway · Vercel",
+      shots: ["assets/stratadb-dashboard.png"],
+      action: { label: "View on GitHub", url: "https://github.com/Amrittt22/StrataDB" }
     }
   };
 
