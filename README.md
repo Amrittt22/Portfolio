@@ -17,7 +17,7 @@ The portfolio is organized into four sections:
   and navigation.
 - **Selected Work:** A 3D-style field of flying project thumbnails. Scrolling
   flies through the work and switches the centered project card, the index
-  (`001`–`005`), the project name, and the counter. Selecting the card or the
+  (`001`–`004`), the project name, and the counter. Selecting the card or the
   name opens a left glass detail panel with tags, service, tools, description,
   screenshots, a "Copy link" button, an external link, and a project CTA.
 - **About:** Services (full-stack development, backend and data systems, core
@@ -32,7 +32,6 @@ The portfolio is organized into four sections:
 | Project | Description | Status |
 |---|---|---|
 | [DayFlow](https://dayflowhrm-eq7f4z79.manus.space/app) | Full-stack HRMS with employee and HR/Admin views, attendance, leave, payroll, announcements, chat, and Google Meet collaboration. | Live platform |
-| [DevFlow](https://github.com/Amrittt22/DevFlow) | Team collaboration platform with workspaces, projects, Kanban, list and calendar views, labels, assignments, invitations, and workspace roles. | In development |
 | [Live Leaderboard Using Redis](https://github.com/Amrittt22/live-leaderboard-using-redis) | Node.js and Express leaderboard backed by Redis Sorted Sets, with a browser UI, JSON API, automatic refresh, and Docker Compose setup. | Open source |
 | [StrataDB](https://github.com/Amrittt22/StrataDB) | Persistent C++17 LSM-tree key-value engine with WAL, SkipList MemTable, SSTables, Bloom filters, compaction, a C++ HTTP API, and a React dashboard. | Live project |
 | [Zonify](https://github.com/Amrittt22/Zonify-Extension) | Manifest V3 Chrome focus timer and site blocker with persistent timers, declarative blocking, options, statistics, CI, and tagged releases. | Chrome extension |
@@ -63,7 +62,7 @@ The portfolio is organized into four sections:
   split, rating, and rank) on first open, with a backup stats source and a
   static fallback.
 - Cursor-following previews in the experience list; the Full-Stack & Systems
-  Developer row cycles through all five project cards, the Competitive Problem
+  Developer row cycles through all four project cards, the Competitive Problem
   Solving row shows the same live LeetCode card as the DSA service row (with the
   static graphic as fallback), and the education row shows no project preview.
 - Responsive layout with reduced-motion support.

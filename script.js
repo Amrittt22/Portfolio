@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ==========================================================
      01 · PROJECT DATABASE
      ========================================================== */
-  const WORK_ORDER = ['dayflow', 'devflow', 'redis-leaderboard', 'stratadb', 'zonify'];
+  const WORK_ORDER = ['dayflow', 'redis-leaderboard', 'stratadb', 'zonify'];
 
   const PROJECTS = {
     dayflow: {
@@ -29,17 +29,6 @@ document.addEventListener('DOMContentLoaded', () => {
       tools: 'TypeScript · React.js · tRPC · Tailwind CSS · Node.js · Express · PostgreSQL',
       shots: ['assets/dayflow-workspace.png', 'assets/dayflow-bulletin.png', 'assets/dayflow-actions.png'],
       action: { label: 'Live Preview', url: 'https://dayflowhrm-eq7f4z79.manus.space/app' }
-    },
-    devflow: {
-      short: 'Team collaboration',
-      title: 'DevFlow',
-      type: '/Collaboration Platform',
-      tags: ['Collaboration', 'GitHub Integration'],
-      desc: 'A full-stack collaboration platform for software teams to create workspaces, manage projects, organize tasks, and track progress — Kanban boards with drag-and-drop status changes, list and calendar views, labels, member assignments, email invitations with expiry validation, and workspace-scoped roles (Owner / Admin / Member). Express REST API with server-side Supabase bearer-token verification and a Prisma-backed PostgreSQL database. Kanban planning, GitHub integration, and sprint analytics on the roadmap.',
-      service: 'Full-Stack Development, Team Collaboration',
-      tools: 'TypeScript · React · Express · Supabase · Prisma 7 · Tailwind CSS',
-      shots: ['assets/devflow-dashboard.png', 'assets/devflow-board.png', 'assets/devflow-sprints.png'],
-      action: { label: 'View on GitHub', url: 'https://github.com/Amrittt22/DevFlow' }
     },
     'redis-leaderboard': {
       short: 'Redis leaderboard',

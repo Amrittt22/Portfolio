@@ -426,8 +426,8 @@ html.has-intro.intro-reveal main {
 .work {
   position: relative;
   z-index: 1;
-  /* 100vh sticky viewport + 4 extra steps × 75vh for 5 works */
-  height: calc(100vh + 300vh);
+  /* 100vh sticky viewport + 3 extra steps × 75vh for 4 works */
+  height: calc(100vh + 225vh);
 }
 
 .work-sticky {
